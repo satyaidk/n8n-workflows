@@ -1,0 +1,5 @@
+waha-sessions/
+n8n-data/
+node_modules/
+.env
+*.log

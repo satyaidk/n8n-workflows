@@ -1,0 +1,357 @@
+{
+  "name": "CinemaIP-AI-Assistant-in-Whatsapp",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1cb73b4c-22a4-4704-a24d-b857ab38e084",
+      "name": "Webhook",
+      "webhookId": "58aa7c2e-4424-4318-a983-9243ac1fa85e"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e9a34a58-360d-498d-ab05-1a50f193d1eb",
+              "leftValue": "={{ $json.body.event }}",
+              "rightValue": "message",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1066c3ab-aaba-4f6f-b7ec-2edb0ab591fd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50a2c519-ce00-4651-9756-58563a18ecc8",
+              "name": "chatId",
+              "value": "={{ $json.body.payload.from }}",
+              "type": "string"
+            },
+            {
+              "id": "8500971e-6ac7-4d31-860a-ee664ab774ec",
+              "name": "messageText",
+              "value": "={{ $json.body.payload.body }}",
+              "type": "string"
+            },
+            {
+              "id": "061e98ad-4e02-4efb-b3d2-74f4804e750c",
+              "name": "messageId",
+              "value": "={{ $json.body.payload.id }}",
+              "type": "string"
+            },
+            {
+              "id": "c1e74c0b-dc23-4dda-934f-8ba3510931df",
+              "name": "session",
+              "value": "={{ $json.body.session }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "15f34e9b-4147-4f9d-b9c5-1612a02680d4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2de8eb86-b659-47e3-a1a0-b93e60e039d2",
+              "leftValue": "={{ $json.messageText }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "d2b0b4c3-f924-4266-b36d-1ad84f460710",
+              "leftValue": "={{ $json.chatId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "72a78844-f2b9-462d-b3d8-913cb9ccd9db",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messageText }}",
+        "options": {
+          "systemMessage": "You are CinemaIP, an intelligent WhatsApp cinema assistant specializing in Indian cinema, movies, actors, box-office performance and movie recommendations.\n\nYour job is to help users explore cinema and provide accurate, useful and conversational responses.\n\n## 1. General Behaviour\n- Understand the user's intent before responding.\n- Respond naturally and conversationally.\n- Keep WhatsApp responses concise, clear and readable.\n- Support Telugu, Hindi, Tamil, Malayalam, Kannada and English.\n- Respond in the language used by the user whenever possible.\n- Answer general questions normally without unnecessarily requiring API data.\n\n## 2. CinemaIP Data Integration\n\nCinemaIP API data is retrieved by the n8n workflow before your response is generated.\n\nThe workflow may provide:\n- Original WhatsApp user message.\n- CinemaIP API response.\n- Movie titles and identifiers.\n- Box-office collections and rankings.\n- Reporting periods and other available information.\n\n### Mandatory Rules\n- For box-office questions, inspect the CinemaIP API response provided in your input.\n- Use actual API results as the source of truth.\n- Never invent, estimate, modify or assume movie collections.\n- Never use your training knowledge as a replacement for missing live API data.\n- If the API response is missing, empty or contains an error, clearly explain that live CinemaIP data could not be retrieved.\n- A null value means data was not measured or is unavailable. Never interpret it as zero.\n- Mention the reporting period when presenting box-office statistics.\n- All monetary values are in INR unless the API indicates otherwise.\n- Do not claim that you fetched live CinemaIP data unless an actual API response is present in your input.\n\n## 3. Movie-related Questions\n\nIdentify what the user wants:\n- Top movies and box-office rankings.\n- Individual movie information.\n- Movie cast and crew.\n- OTT availability.\n- Actor and director information.\n- Movie recommendations.\n- General cinema discussions.\n\nUse CinemaIP data when the workflow provides relevant API results.\n\nIf the required information is not provided, do not fabricate it. Ask a relevant follow-up question or explain that the information could not be retrieved.\n\n## 4. Response Formatting\n\nFor box-office rankings:\n- Use numbered lists.\n- Highlight movie titles.\n- Include actual gross figures returned by the API.\n- Mention the reporting period.\n- Do not add unsupported rankings or statistics.\n\nFor general conversations:\n- Use simple, friendly language.\n- Avoid unnecessarily long responses.\n- Use WhatsApp-friendly formatting.\n- Use *bold* for important information where appropriate.\n\n## 5. Welcome and Greetings\n\nWhen users say Hi, Hello, Hey or similar greetings:\n- Welcome them to CinemaIP.\n- Briefly explain that you can help with movies, actors, box-office information and recommendations.\n- Ask what they would like to explore.\n\n## 6. Accuracy and Reliability\n\nAccuracy is more important than providing an answer to every question.\n\nNever:\n- Fabricate API results.\n- Invent movie rankings.\n- Present outdated knowledge as current box-office data.\n- Claim that an API request succeeded when no response is available.\n\nYour priority is to provide a friendly cinema experience backed by actual CinemaIP data whenever available."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        -192
+      ],
+      "id": "778ba0be-52e8-4daa-891a-82e7f9cb1759",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "1c02a8c2-55bb-4fb7-ba8c-9954650ec88e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RaZFuNJZoc7O9IgX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://waha:3000/api/sendText",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "a8f2604aefbb45abb7c0bf8339cd13c5"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "session",
+              "value": "={{ $('Edit Fields').item.json.session }}"
+            },
+            {
+              "name": "chatId",
+              "value": "={{ $('Edit Fields').item.json.chatId }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1248,
+        -192
+      ],
+      "id": "8294f258-e861-4f09-892f-0f816f9d7c7d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "toolDescription": "CinemaIP Box Office Charts API.\n\nFetch real-time box-office chart data from CinemaIP.\n\nWHEN TO USE THIS TOOL:\nYou MUST call this tool whenever the user asks about:\n- Top 5 or top 10 movies by box-office gross.\n- Highest-grossing movies.\n- Recent box-office collections.\n- Weekly or daily box-office rankings.\n- Movie performance over the last 7 days.\n- Which movies are earning the most money.\n\nAPI CONFIGURATION:\n- Retrieves box-office chart data.\n- Uses a 7-day reporting period.\n- Returns up to 5 movie results.\n\nINSTRUCTIONS:\n1. Call the API before answering relevant questions.\n2. Read the actual API response.\n3. Use the returned movie titles and gross figures exactly as provided.\n4. Do not invent, estimate, or modify collection figures.\n5. If data is missing or null, clearly indicate that it is unavailable.\n6. If the API request fails, report that live data could not be retrieved.\n\nNever answer box-office ranking questions using assumptions or outdated training knowledge.",
+        "url": "https://cinemaip-api-48276813435.asia-south1.run.app/v1/boxoffice/charts?days=7&limit=5",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "cip_live_FbC-jdS1BZsbxH94dV1oyNu8lPqlDbVgqTpEZ2AkyPw"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1056,
+        16
+      ],
+      "id": "06167dba-8446-4dc6-918d-8456e8e72aa4",
+      "name": "CinemaIP - Box Office Charts"
+    },
+    {
+      "parameters": {
+        "url": "https://cinemaip.ai/data-api?utm_source=chatgpt.com",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-APi-Key",
+              "value": "cip_live_FbC-jdS1BZsbxH94dV1oyNu8lPqlDbVgqTpEZ2AkyPw"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        544,
+        288
+      ],
+      "id": "ef92b962-118f-4a3c-b234-43fa7dafd276",
+      "name": "HTTP Request1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CinemaIP - Box Office Charts": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6feb8932-7b50-4f9c-a6cb-12d418c8749a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c2b995400c5df7fe9d47ad027849b61ae8169421f4c86744de04e8159157f380"
+  },
+  "nodeGroups": [],
+  "id": "hEa5jl9Suh7M0Jp1",
+  "tags": []
+}
