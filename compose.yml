@@ -1,4 +1,3 @@
-
 services:
   waha:
     image: devlikeapro/waha:latest
@@ -10,6 +9,8 @@ services:
 
     environment:
       WAHA_DASHBOARD_ENABLED: "true"
+      WAHA_DASHBOARD_USERNAME: "${WAHA_DASHBOARD_USERNAME}"
+      WAHA_DASHBOARD_PASSWORD: "${WAHA_DASHBOARD_PASSWORD}"
       WAHA_API_KEY: "${WAHA_API_KEY}"
       WAHA_DEFAULT_ENGINE: "WEBJS"
 
